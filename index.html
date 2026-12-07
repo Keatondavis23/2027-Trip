@@ -35,10 +35,15 @@ img { max-width: 100%; }
   --star: #B98300;
   --badge-ink: #FFFFFF;
   /* trip identity colors */
-  --t1: #2F5597;
-  --t2: #C55A11;
-  --t3: #3B7D3A;
-  --t4: #946E00;
+  --t1: #2A6FBF;
+  --t2: #B84E00;
+  --t3: #00815E;
+  --t4: #8E3E86;
+  --map-sea: #E3ECF4;
+  --map-land: #FBFCFD;
+  --map-coast: #A9B7C4;
+  --map-river: #9CC0E0;
+  --map-label: #6F7C89;
   --font: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
   --radius: 6px;
 }
@@ -48,7 +53,8 @@ img { max-width: 100%; }
     --line: #2C3640; --line-strong: #44505B; --accent: #8EB4DE; --accent-soft: #1D2B3A;
     --band: #15283B; --band-ink: #F2F6FA; --band-muted: #A9BBCD;
     --good: #6CC68A; --warn: #E0A850; --star: #E0B43A; --badge-ink: #0F151B;
-    --t1: #7AA2DE; --t2: #E8915A; --t3: #79BD77; --t4: #D9B240;
+    --t1: #3987E5; --t2: #D9662B; --t3: #199E70; --t4: #B565AD;
+    --map-sea: #131A21; --map-land: #232D38; --map-coast: #445463; --map-river: #35607F; --map-label: #8795A3;
     color-scheme: dark;
   }
 }
@@ -57,7 +63,8 @@ img { max-width: 100%; }
   --line: #2C3640; --line-strong: #44505B; --accent: #8EB4DE; --accent-soft: #1D2B3A;
   --band: #15283B; --band-ink: #F2F6FA; --band-muted: #A9BBCD;
   --good: #6CC68A; --warn: #E0A850; --star: #E0B43A; --badge-ink: #0F151B;
-  --t1: #7AA2DE; --t2: #E8915A; --t3: #79BD77; --t4: #D9B240;
+  --t1: #3987E5; --t2: #D9662B; --t3: #199E70; --t4: #B565AD;
+    --map-sea: #131A21; --map-land: #232D38; --map-coast: #445463; --map-river: #35607F; --map-label: #8795A3;
   color-scheme: dark;
 }
 
@@ -105,7 +112,7 @@ h1 { font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -.0
 
 main { padding-block: 32px 56px; }
 .view { display: grid; gap: 48px; }
-.view > *, .trips > *, .trip-body > *, .rule > * { min-width: 0; }
+.view > *, .trips > *, .trip-body > *, .rule > *, .routes > *, .explore > * { min-width: 0; }
 .section-head { display: grid; gap: 4px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line-strong); }
 .section-head h2 { font-size: 1.55rem; line-height: 1.2; color: var(--accent); }
 .section-head p { color: var(--ink-2); max-width: 70ch; }
@@ -123,17 +130,91 @@ main { padding-block: 32px 56px; }
 .season-cell p { font-size: .92rem; color: var(--ink-2); }
 @media (max-width: 700px) { .season-cell { border-right: 0; border-bottom: 1px solid var(--line); } .season-cell:last-child { border-bottom: 0; } }
 
-.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.jump button {
-  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
-  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
-  font: 400 .95rem/1 var(--font); padding: 8px 12px 8px 8px; border-radius: 4px;
-}
-.jump button:hover { border-color: var(--accent); color: var(--accent); }
 .badge {
   display: inline-grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 3px;
   background: var(--trip); color: var(--badge-ink); font-weight: 700; font-size: .85rem; line-height: 1;
 }
+
+/* ---------- Maps ---------- */
+.map-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.routes { display: grid; gap: 16px; margin-bottom: 24px; }
+@media (min-width: 860px) { .routes { grid-template-columns: minmax(0, 11fr) minmax(0, 8fr); gap: 24px; align-items: start; } }
+.mapbox { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--map-sea); }
+.mapbox svg { display: block; width: 100%; height: auto; }
+.map-land { fill: var(--map-land); stroke: var(--map-coast); stroke-width: 1px; stroke-linejoin: round; }
+.map-rivers { fill: none; stroke: var(--map-river); stroke-width: 1.4px; stroke-linejoin: round; }
+.route { fill: none; stroke: var(--trip); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.route.dash { stroke-dasharray: 7 7; stroke-linecap: butt; }
+.route.spur { stroke-width: 2px; }
+.route-hit { fill: none; stroke: transparent; stroke-width: 24px; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
+.map-label { position: absolute; transform: translate(-50%, -50%); font-size: .68rem; font-weight: 700; letter-spacing: .14em; color: var(--map-label); white-space: nowrap; pointer-events: none; }
+.map-label.sea { font-size: .76rem; font-weight: 400; font-style: italic; letter-spacing: .02em; }
+.map-city { position: absolute; font-size: .8rem; line-height: 1; color: var(--ink-2); white-space: nowrap; pointer-events: none; transform: translate(9px, -50%); text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 4px var(--map-land); }
+.map-city.l { transform: translate(calc(-100% - 9px), -50%); }
+.map-city.t { transform: translate(-50%, calc(-100% - 8px)); }
+.map-city.b { transform: translate(-50%, 9px); }
+.map-city.r.far { transform: translate(17px, -50%); }
+.map-city.l.far { transform: translate(calc(-100% - 17px), -50%); }
+.ov-dot { position: absolute; box-sizing: border-box; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--map-land); border: 2px solid var(--trip); pointer-events: none; }
+.ov-badge { position: absolute; transform: translate(-50%, -50%); box-sizing: content-box; width: 1.2rem; height: 1.2rem; padding: 0; border: 2px solid var(--map-land); cursor: pointer; font: 700 .85rem/1 var(--font); }
+.ov-badge::after { content: ""; position: absolute; inset: -12px; }
+.ov-route, .ov-dot, .ov-badge { transition: opacity .15s ease; }
+.ov-route.dim, .ov-dot.dim, .ov-badge.dim { opacity: .18; }
+.ov-route.active .route { stroke-width: 4.5px; }
+
+.legend { display: grid; gap: 8px; }
+.legend-item { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; transition: opacity .15s ease; }
+.legend-item.active { border-color: var(--trip); background: var(--surface-2); }
+.legend-item.dim { opacity: .6; }
+.legend-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.legend-text { display: grid; gap: 1px; min-width: 0; }
+.legend-text b { font-size: 1.04rem; line-height: 1.25; }
+.legend-text span { font-size: .88rem; line-height: 1.35; color: var(--ink-2); }
+.legend-go { flex: none; min-width: 48px; padding: 0 14px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--accent); font: 700 .9rem/1 var(--font); cursor: pointer; }
+.legend-go:hover, .legend-btn:hover { background: var(--surface-2); }
+.legend-hint { margin-top: 8px; font-size: .88rem; color: var(--muted); }
+
+.explore { display: grid; gap: 14px; }
+@media (min-width: 780px) { .explore { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 22px; align-items: start; } }
+.pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 2; }
+.pin-num { box-sizing: border-box; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--map-land); border: 2.5px solid var(--trip); color: var(--ink); font: 700 .88rem/1 var(--font); }
+.pin.sel { z-index: 4; }
+.pin.sel .pin-num { width: 30px; height: 30px; background: var(--trip); color: var(--badge-ink); box-shadow: 0 0 0 3px var(--map-land); }
+.pin-tag, .side-tag { position: absolute; left: 50%; transform: translateX(-50%); display: none; white-space: nowrap; padding: 2px 7px; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--surface); color: var(--ink); font: 700 .82rem/1.3 var(--font); pointer-events: none; }
+.pin-tag { bottom: calc(50% + 20px); }
+.pin.sel .pin-tag { display: block; }
+.pin.tag-below .pin-tag { bottom: auto; top: calc(50% + 20px); }
+.pin.tag-left .pin-tag { left: 6px; transform: none; }
+.pin.tag-right .pin-tag { left: auto; right: 6px; transform: none; }
+.side-dot { position: absolute; box-sizing: border-box; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--trip); border: 2px solid var(--map-land); pointer-events: none; z-index: 1; }
+.side-dot.on { z-index: 3; }
+.side-tag { top: 13px; font-weight: 400; font-size: .78rem; }
+.side-dot.on .side-tag { display: block; }
+.side-dot.tp-a .side-tag { top: auto; bottom: 13px; }
+.side-dot.tp-r .side-tag { top: 50%; left: 14px; transform: translateY(-50%); }
+.side-dot.tp-l .side-tag { top: 50%; left: auto; right: 14px; transform: translateY(-50%); }
+
+.stoplist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.stop + .stop { border-top: 1px solid var(--line); }
+.stop-head { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.stop-head:hover, .stop.open .stop-head { background: var(--surface-2); }
+.stop .badge { box-sizing: border-box; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--trip); color: var(--ink); }
+.stop.open .badge { background: var(--trip); color: var(--badge-ink); }
+.stop-title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.stop-title b { font-size: 1.04rem; line-height: 1.25; }
+.opt-tag { padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: .78rem; color: var(--muted); }
+.stop-nights { flex: none; font-size: .9rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stop-head svg { flex: none; width: 16px; height: 16px; color: var(--muted); transition: transform .15s ease; }
+.stop.open .stop-head svg { transform: rotate(180deg); }
+.stop-body { display: grid; gap: 8px; padding: 2px 14px 14px 52px; font-size: .95rem; color: var(--ink-2); background: var(--surface-2); }
+@media (max-width: 480px) { .stop-body { padding-left: 14px; } }
+.stop-body ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 3px; }
+.stop-body li::marker { color: var(--line-strong); }
+.stop-how { font-size: .9rem; color: var(--muted); }
+.maps-link { justify-self: start; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--accent); font-weight: 700; text-decoration: none; }
+.maps-link:hover { border-color: var(--accent); }
+.maps-link svg { width: 17px; height: 17px; }
+.map-note { margin-top: 10px; font-size: .86rem; color: var(--muted); }
 
 /* ---------- Trip panels ---------- */
 .trips { display: grid; gap: 28px; }
@@ -143,7 +224,7 @@ main { padding-block: 32px 56px; }
 .opt .badge { width: 1.6rem; height: 1.6rem; font-size: .95rem; }
 .opt b { color: var(--ink-2); }
 .trip-head h3 { font-size: clamp(1.6rem, 3.6vw, 2rem); line-height: 1.15; }
-.route { font-size: .95rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.route-line { font-size: .95rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pitch { max-width: 70ch; color: var(--ink-2); font-size: 1.04rem; margin-top: 2px; }
 
 .facts {
@@ -157,15 +238,6 @@ main { padding-block: 32px 56px; }
 
 .trip-body { display: grid; gap: 24px; padding: 22px clamp(18px, 3vw, 28px); }
 .block-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
-
-.itin { width: 100%; border-collapse: collapse; font-size: .96rem; }
-.itin th { text-align: left; font-size: .82rem; font-weight: 700; color: var(--muted); padding: 0 12px 6px 0; border-bottom: 1px solid var(--line-strong); }
-.itin td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.itin tr:last-child td { border-bottom: 0; }
-.itin td:first-child { font-weight: 700; white-space: nowrap; }
-.itin td.n { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.itin td:last-child { color: var(--ink-2); padding-right: 0; }
-.itin-wrap { overflow-x: auto; }
 
 .hl-groups { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .hl-group h4 { font-size: .98rem; color: var(--ink); margin-bottom: 4px; }
@@ -317,13 +389,26 @@ footer { padding-block: 0 48px; }
 </header>
 
 <main>
+<svg class="map-defs" aria-hidden="true" focusable="false"><defs><path id="map-land" vector-effect="non-scaling-stroke" d="M10.62,-57.74L9.97,-57.59L8.6,-57.12L8.2,-56.7L8.1,-56L8.08,-55.56L8.45,-55.47L8.6,-55.1L8.65,-54.9L8.7,-54.73L9.05,-54.47L8.6,-54.3L8.85,-54.13L9.1,-53.9L8.7,-53.87L8.57,-53.55L8.3,-53.6L8.12,-53.5L8.02,-53.7L7.15,-53.62L7.2,-53.33L6.93,-53.33L6.83,-53.45L6.2,-53.41L5.42,-53.17L5.03,-52.93L4.75,-52.96L4.57,-52.46L4.27,-52.1L4.1,-51.98L3.44,-51.53L3.57,-51.44L3.2,-51.33L2.92,-51.23L2.38,-51.04L1.85,-50.96L1.58,-50.87L1.6,-50.73L1.58,-50.52L1.6,-50.22L1.37,-50.06L1.08,-49.93L0.37,-49.76L0.2,-49.71L0.07,-49.51L0.23,-49.42L0.08,-49.36L-0.12,-49.29L-0.25,-49.28L-0.46,-49.34L-0.62,-49.34L-0.88,-49.37L-0.99,-49.4L-1.15,-49.35L-1.18,-49.42L-1.27,-49.59L-1.26,-49.67L-1.62,-49.65L-1.94,-49.72L-1.79,-49.37L-1.6,-48.84L-1.51,-48.64L-1.85,-48.68L-2,-48.65L-2.32,-48.68L-2.72,-48.53L-3.04,-48.78L-3.45,-48.82L-3.98,-48.72L-4.6,-48.62L-4.77,-48.36L-4.49,-48.39L-4.55,-48.25L-4.33,-48.1L-4.73,-48.04L-4.37,-47.8L-3.92,-47.87L-3.37,-47.74L-3.12,-47.48L-2.75,-47.55L-2.52,-47.29L-2.2,-47.27L-2.15,-46.95L-1.78,-46.5L-1.15,-46.16L-1.03,-45.62L-1.12,-45.52L-1.25,-44.65L-1.3,-44.2L-1.56,-43.48L-1.98,-43.32L-3.03,-43.35L-3.8,-43.46L-5.66,-43.55L-7.04,-43.54L-7.87,-43.77L-8.4,-43.37L-9.27,-42.9L-8.78,-42.2L-8.83,-41.69L-8.67,-41.15L-8.75,-40.64L-8.87,-40.15L-9.38,-39.36L-9.42,-38.7L-9.21,-38.42L-8.9,-38.5L-8.87,-37.95L-8.95,-37.01L-7.93,-37.02L-6.95,-37.2L-6.29,-36.53L-5.6,-36.01L-5.35,-36.14L-4.88,-36.51L-4.42,-36.72L-3.52,-36.72L-2.46,-36.84L-2.19,-36.72L-1.58,-37.4L-0.98,-37.6L-0.69,-37.63L-0.68,-37.98L-0.48,-38.35L-0.13,-38.53L0.23,-38.73L-0.15,-38.99L-0.33,-39.47L-0.03,-39.97L0.4,-40.36L0.87,-40.72L1.25,-41.12L1.81,-41.24L2.18,-41.38L2.8,-41.67L3.13,-41.85L3.2,-42.05L3.18,-42.26L3.32,-42.32L3.17,-42.44L3.03,-42.7L3.1,-43.15L3.47,-43.31L3.7,-43.4L4.4,-43.45L4.9,-43.42L5.37,-43.3L5.93,-43.12L6.13,-43.08L6.64,-43.27L6.77,-43.42L7.02,-43.55L7.13,-43.55L7.27,-43.7L7.5,-43.77L7.78,-43.82L8.03,-43.88L8.48,-44.31L8.93,-44.41L9.21,-44.3L9.4,-44.27L9.82,-44.1L10.25,-43.87L10.27,-43.68L10.31,-43.55L10.5,-43.3L10.5,-42.93L10.74,-42.8L10.98,-42.72L11.13,-42.55L11.1,-42.4L11.7,-42.22L11.79,-42.09L12.22,-41.77L12.28,-41.73L12.62,-41.45L13.05,-41.23L13.25,-41.29L13.57,-41.21L13.88,-41.11L14.08,-40.79L14.25,-40.84L14.48,-40.7L14.37,-40.63L14.33,-40.57L14.6,-40.63L14.76,-40.68L14.99,-40.35L15.28,-40.03L15.63,-40.07L15.72,-39.99L15.79,-39.81L16.03,-39.36L16.07,-39.13L16.2,-38.9L16.16,-38.73L15.83,-38.62L15.9,-38.43L15.72,-38.25L15.64,-38.22L15.65,-38.11L15.78,-37.92L16.06,-37.93L16.3,-38.27L16.55,-38.69L16.63,-38.82L17.1,-38.9L17.13,-39.08L17.13,-39.37L16.63,-39.6L16.5,-39.73L16.7,-40.17L16.82,-40.36L17.23,-40.47L17.9,-40.26L17.99,-40.05L18.36,-39.8L18.49,-40.15L18.3,-40.4L17.94,-40.64L17.3,-40.95L16.87,-41.13L16.28,-41.32L15.92,-41.63L16.05,-41.7L16.18,-41.88L15.88,-41.93L15.35,-41.92L15,-42L14.71,-42.11L14.21,-42.46L13.88,-42.95L13.73,-43.3L13.52,-43.62L12.91,-43.91L12.57,-44.06L12.28,-44.42L12.25,-44.7L12.55,-44.95L12.28,-45.22L12.38,-45.42L12.88,-45.6L13.14,-45.69L13.39,-45.68L13.6,-45.77L13.77,-45.65L13.73,-45.55L13.57,-45.53L13.5,-45.5L13.6,-45.23L13.64,-45.08L13.85,-44.87L13.9,-44.77L14.16,-45L14.22,-45.14L14.3,-45.34L14.44,-45.33L14.69,-45.17L14.9,-44.99L15.07,-44.52L15.3,-44.3L15.18,-44.24L15.23,-44.12L15.44,-43.94L15.9,-43.73L15.97,-43.53L16.25,-43.52L16.44,-43.51L16.7,-43.44L17.02,-43.3L17.43,-43.05L17.6,-42.92L17.7,-42.87L17.4,-42.98L17.15,-43.02L17.03,-43.03L17.18,-42.97L17.45,-42.87L17.7,-42.82L17.9,-42.78L18.09,-42.65L18.22,-42.58L18.5,-42.4L18.55,-42.43L18.84,-42.28L19.1,-42.1L19.2,-41.92L19.6,-41.78L19.45,-41.32L19.4,-40.8L19.48,-40.45L19.3,-40.42L19.75,-40.1L20,-39.87L20.18,-39.63L20.27,-39.5L20.4,-39.28L20.75,-38.96L20.95,-38.67L21.08,-38.53L21.43,-38.33L21.76,-38.33L21.83,-38.39L22.38,-38.37L22.42,-38.43L22.63,-38.37L22.9,-38.2L23.15,-38.17L23.1,-38.05L22.97,-37.98L22.98,-37.94L22.93,-37.94L22.63,-38.08L22.08,-38.25L21.78,-38.31L21.73,-38.25L21.37,-38.19L21.13,-37.94L21.32,-37.64L21.67,-37.25L21.69,-36.91L21.7,-36.82L21.95,-36.8L22.11,-37.02L22.36,-36.67L22.48,-36.39L22.56,-36.76L23.06,-36.5L23.2,-36.44L23.04,-36.69L22.87,-37.15L22.75,-37.4L22.8,-37.57L23.15,-37.31L23.38,-37.6L23.16,-37.63L23,-37.92L23.35,-37.97L23.63,-37.94L23.78,-37.8L24.03,-37.65L24,-38.15L23.8,-38.32L23.6,-38.46L23.28,-38.57L23.1,-38.67L22.78,-38.78L22.55,-38.87L22.62,-38.91L22.95,-38.95L23.05,-39.05L22.8,-39.18L22.95,-39.36L23.1,-39.3L23.15,-39.17L23.08,-39.1L23.2,-39.07L23.36,-39.14L23.13,-39.45L22.9,-39.72L22.74,-39.87L22.62,-39.98L22.65,-40.27L22.6,-40.45L22.75,-40.5L22.94,-40.63L22.92,-40.5L22.93,-40.38L23.06,-40.31L23.28,-40.24L23.33,-40.19L23.38,-39.96L23.75,-39.92L23.6,-40L23.45,-40.07L23.38,-40.2L23.44,-40.27L23.67,-40.22L23.78,-40.1L23.98,-39.95L23.98,-40.1L23.8,-40.2L23.68,-40.34L23.98,-40.33L24.39,-40.13L23.88,-40.4L23.83,-40.52L23.7,-40.66L23.71,-40.72L23.87,-40.78L24.3,-40.84L24.41,-40.94L24.7,-40.86L25.13,-41L25.5,-40.88L25.88,-40.85L26.05,-40.74L26.85,-40.62L26.5,-40.3L26.2,-40.07L26.4,-40.2L26.67,-40.41L27.1,-40.61L27.5,-40.98L28.5,-41L28.5,-57.6L21.05,-57.6L21,-56.5L21.05,-55.95L21.1,-55.7L21,-55.3L20.5,-54.96L19.95,-54.95L19.9,-54.63L19.45,-54.38L18.95,-54.35L18.65,-54.4L18.55,-54.52L18.4,-54.8L17.55,-54.76L16.85,-54.59L16.4,-54.44L15.57,-54.18L14.75,-54.03L14.25,-53.92L14,-54.07L13.77,-54.14L13.45,-54.1L13.1,-54.3L12.72,-54.37L12.5,-54.47L12.33,-54.3L12.08,-54.18L11.75,-54.15L11.45,-53.91L11.2,-54L10.88,-53.96L10.82,-54.1L10.95,-54.38L10.7,-54.32L10.15,-54.33L9.85,-54.47L9.95,-54.67L9.45,-54.8L9.75,-54.92L9.42,-55.04L9.6,-55.25L9.5,-55.5L9.77,-55.57L9.55,-55.7L9.9,-55.86L10.22,-56.15L10.93,-56.42L10.3,-56.6L10.33,-57L10.55,-57.44ZM-2,-56L-2,-55.77L-1.62,-55.61L-1.6,-55.39L-1.5,-55.13L-1.42,-55.01L-1.37,-54.91L-1.19,-54.69L-0.61,-54.49L-0.4,-54.28L-0.08,-54.12L-0.2,-54.08L-0.2,-53.75L0.12,-53.58L-0.07,-53.57L0.34,-53.14L0.05,-52.93L0.4,-52.78L0.49,-52.94L1.3,-52.93L1.73,-52.61L1.75,-52.48L1.6,-52.15L1.35,-51.96L1.15,-51.79L0.71,-51.54L0.3,-51.47L0.76,-51.44L1.38,-51.39L1.44,-51.37L1.4,-51.22L1.31,-51.13L1.18,-51.08L0.97,-50.91L0.57,-50.85L0.26,-50.74L-0.14,-50.82L-0.37,-50.81L-0.79,-50.72L-1.09,-50.8L-1.4,-50.9L-1.54,-50.75L-1.88,-50.72L-1.95,-50.61L-2.45,-50.61L-2.46,-50.51L-2.93,-50.72L-3.41,-50.62L-3.53,-50.46L-3.64,-50.22L-4.14,-50.37L-4.64,-50.33L-5.07,-50.15L-5.2,-49.96L-5.54,-50.12L-5.71,-50.07L-5.48,-50.21L-5.08,-50.41L-4.94,-50.54L-4.55,-50.83L-4.52,-51.02L-4.2,-51.07L-4.12,-51.21L-3.47,-51.21L-2.98,-51.35L-2.7,-51.5L-2.6,-51.65L-2.99,-51.55L-3.18,-51.47L-3.27,-51.4L-3.7,-51.48L-3.94,-51.62L-4.3,-51.57L-4.16,-51.67L-4.7,-51.67L-4.95,-51.62L-5.3,-51.88L-4.98,-52L-4.66,-52.1L-4.08,-52.41L-4.05,-52.72L-4.42,-52.89L-4.76,-52.79L-4.27,-53.14L-4.13,-53.23L-3.83,-53.33L-3.49,-53.32L-3.1,-53.25L-3.18,-53.39L-3.05,-53.43L-2.99,-53.4L-2.75,-53.33L-2.97,-53.45L-3.07,-53.56L-3.01,-53.65L-2.8,-53.73L-3.05,-53.82L-3.01,-53.93L-2.82,-54.05L-2.8,-54.15L-3.23,-54.11L-3.27,-54.21L-3.63,-54.51L-3.56,-54.64L-3.5,-54.71L-3.39,-54.87L-3.05,-54.95L-3.6,-54.88L-4,-54.8L-4.4,-54.68L-4.86,-54.63L-5.03,-54.9L-5.1,-55L-5.1,-56ZM-6.65,-55.2L-6.15,-55.22L-5.8,-54.85L-5.9,-54.63L-5.67,-54.66L-5.45,-54.48L-5.53,-54.33L-5.6,-54.26L-5.88,-54.2L-6,-54.06L-6.15,-54.03L-6.35,-54L-6.25,-53.72L-6.06,-53.38L-6.2,-53.34L-6.09,-53.27L-6.03,-52.98L-6.15,-52.79L-6.2,-52.57L-6.4,-52.33L-6.36,-52.17L-6.93,-52.12L-6.99,-52.15L-7.6,-52.08L-7.85,-51.95L-8.28,-51.8L-8.52,-51.7L-8.9,-51.6L-9.82,-51.45L-10.2,-51.8L-10.4,-52.1L-9.9,-52.6L-9.5,-53L-10,-53.4L-9.9,-54L-10,-54.3L-8.6,-54.3L-8.7,-54.65L-8.3,-55.15L-7.3,-55.35L-6.95,-55.2ZM15.55,-38.19L15.65,-38.27L15.24,-38.22L14.02,-38.04L13.36,-38.12L12.73,-38.18L12.51,-38.02L12.43,-37.8L12.59,-37.65L13.08,-37.51L13.58,-37.29L14.25,-37.07L14.85,-36.73L15.14,-36.68L15.29,-37.07L15.22,-37.23L15.09,-37.5L15.29,-37.85ZM9.19,-41.24L9.5,-40.92L9.83,-40.53L9.7,-39.94L9.52,-39.1L9.11,-39.22L8.84,-38.88L8.4,-39L8.3,-39.15L8.5,-39.9L8.47,-40.3L8.31,-40.56L8.16,-40.56L8.2,-40.95L8.4,-40.84L8.71,-40.91ZM9.4,-43L9.45,-42.7L9.55,-42.1L9.28,-41.59L9.16,-41.39L8.9,-41.68L8.74,-41.92L8.69,-42.27L8.76,-42.57L8.94,-42.64L9.3,-42.68L9.34,-42.95ZM-6.3,-34.5L-6.15,-35.2L-6.03,-35.47L-5.93,-35.79L-5.8,-35.78L-5.56,-35.85L-5.3,-35.9L-5.28,-35.62L-3.93,-35.25L-2.94,-35.29L-2.23,-35.09L-0.64,-35.72L-0.3,-35.85L0.09,-35.94L1.3,-36.52L2.2,-36.61L3.06,-36.78L3.91,-36.92L5.08,-36.76L5.77,-36.82L6.57,-37.01L6.9,-36.88L7.77,-36.9L8.44,-36.9L8.76,-36.96L9.2,-37.23L9.85,-37.33L10.2,-37.2L10.3,-36.87L10.55,-36.75L10.57,-36.82L11,-37.05L11.05,-37.08L11.1,-36.85L10.75,-36.45L10.6,-36.4L10.64,-35.83L10.8,-35.6L10.8,-34.5ZM2.35,-39.58L2.7,-39.8L3.21,-39.96L3.12,-39.85L3.47,-39.72L3.23,-39.37L3.05,-39.27L2.65,-39.52ZM3.8,-40.03L4.3,-39.98L4.3,-39.85L3.83,-39.93ZM1.22,-38.92L1.45,-39.1L1.62,-39.02L1.4,-38.85ZM10.1,-42.76L10.3,-42.86L10.44,-42.77L10.25,-42.72ZM14.33,-35.98L14.57,-35.88L14.5,-35.8L14.3,-35.9ZM-1.59,-50.66L-1.3,-50.77L-1.07,-50.69L-1.3,-50.58ZM-4.62,-53.32L-4.35,-53.43L-4.05,-53.3L-4.2,-53.18L-4.45,-53.15ZM-4.75,-54.06L-4.55,-54.38L-4.33,-54.3L-4.6,-54.07ZM-2.25,-49.25L-2.02,-49.26L-2.02,-49.17L-2.22,-49.18ZM13.12,-54.37L13.25,-54.65L13.43,-54.68L13.68,-54.57L13.75,-54.33L13.5,-54.23L13.2,-54.27ZM11,-54.52L11.3,-54.45L11.2,-54.4L11.03,-54.44ZM10.95,-54.9L11.85,-54.95L11.85,-54.65L11,-54.75ZM11.75,-54.95L12.15,-54.9L11.95,-54.57ZM14.7,-55.12L14.78,-55.3L15.15,-55.14L15.08,-55ZM14.42,-45.08L14.6,-45.24L14.8,-45L14.6,-44.97ZM14.3,-45.17L14.45,-45.1L14.5,-44.62L14.35,-44.75ZM14.75,-44.68L15.1,-44.5L15.27,-44.33L15,-44.42ZM16.42,-43.33L16.88,-43.37L16.9,-43.28L16.45,-43.28ZM16.4,-43.18L16.8,-43.19L17.2,-43.13L16.8,-43.11ZM16.65,-42.97L17.2,-42.96L17.12,-42.9L16.7,-42.91ZM17.33,-42.8L17.72,-42.72L17.7,-42.68L17.35,-42.75ZM19.67,-39.75L19.93,-39.8L20.1,-39.45L19.95,-39.38L19.85,-39.6ZM20.57,-38.83L20.72,-38.8L20.7,-38.6L20.55,-38.57ZM20.4,-38.2L20.55,-38.47L20.8,-38.2L20.78,-38.07L20.6,-38.08ZM20.63,-37.85L20.82,-37.92L20.98,-37.72L20.8,-37.65ZM22.9,-36.25L23.05,-36.38L23.1,-36.15L22.95,-36.13ZM23,-38.9L23.45,-38.97L23.6,-38.75L24.15,-38.65L24.6,-38L24.2,-38.1L24.05,-38.38L23.65,-38.4L23.3,-38.75ZM24.52,-40.68L24.65,-40.8L24.78,-40.7L24.65,-40.58ZM25.05,-39.88L25.25,-40.03L25.45,-39.9L25.3,-39.8ZM24.48,-38.95L24.6,-38.8L24.68,-38.85L24.55,-38.98ZM24.7,-37.95L24.95,-37.85L24.97,-37.7L24.72,-37.85ZM25.38,-37.18L25.6,-37.12L25.57,-36.95L25.4,-36.97ZM25.1,-37.15L25.25,-37.12L25.2,-36.98L25.1,-37ZM24.32,-36.75L24.52,-36.75L24.5,-36.67L24.35,-36.67ZM23.42,-37.77L23.55,-37.76L23.5,-37.68Z"></path><path id="map-rivers" vector-effect="non-scaling-stroke" d="M9.5,-47.55L8.6,-47.6L7.59,-47.56L7.6,-48L7.77,-48.58L8.36,-49.03L8.47,-49.49L8.35,-49.75L8.27,-50L7.9,-49.97L7.72,-50.15L7.6,-50.36L7.2,-50.6L7.1,-50.73L6.96,-50.94L6.77,-51.23L6.74,-51.43L6.62,-51.66L6.25,-51.83L5.87,-51.85L5,-51.82L4.48,-51.92L4.1,-51.98M7.6,-50.36L7.17,-50.15L7.07,-49.92L6.64,-49.75L6.37,-49.47L6.18,-49.12L6.18,-48.69M8.27,-50L8.68,-50.11L9.15,-49.98L9.5,-49.8L9.93,-49.79L10.2,-50.05L10.89,-49.89M8.5,-47.95L9.3,-48.1L9.99,-48.4L10.8,-48.72L11.42,-48.76L12.1,-49.02L12.9,-48.83L13.46,-48.57L14.29,-48.31L15.4,-48.2L16.37,-48.21L17.1,-48.14L18.7,-47.77L19.05,-47.5"></path></defs></svg>
   <!-- ================= TRIP IDEAS ================= -->
   <div class="wrap view" id="view-trip-ideas">
     <section>
       <div class="section-head">
         <h2>Overview</h2>
-        <p>Four options, each with the route, the best time to go, what we'd see, and a rough cost for the two of us.</p>
+        <p>Four options, each with its route, the best time to go, what we'd see, and a rough cost for the two of us.</p>
       </div>
+      <div class="routes">
+        <div>
+          <div class="block-title">Route map</div>
+          <div class="mapbox" id="overview-map"></div>
+        </div>
+        <div>
+          <div class="block-title">The four trips</div>
+          <div class="legend" id="legend"></div>
+          <p class="legend-hint">Tap a trip to highlight its route on the map. Details jumps to its full plan.</p>
+        </div>
+      </div>
+      <div class="block-title">Best time to go</div>
       <div class="season">
         <div class="season-cell">
           <div class="season-top"><span class="season-m">August</span><span class="season-tag warn">Avoid</span></div>
@@ -338,7 +423,6 @@ footer { padding-block: 0 48px; }
           <p>Cooler, with fall colors and lower prices.</p>
         </div>
       </div>
-      <div class="jump" id="jump"></div>
     </section>
 
     <section>
@@ -394,7 +478,10 @@ footer { padding-block: 0 48px; }
   "use strict";
 
   var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var PINICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 
+  // Stops: ll is [longitude, latitude]. side points: kind "before"/"after" sit on the route line, "spur" is a day trip.
   var TRIPS = [
     {
       id: "rome-athens", color: "--t1",
@@ -407,9 +494,16 @@ footer { padding-block: 0 48px; }
       cost: "~$3,000–4,300", costNote: "About $2,300–3,000 once our second card bonus posts. Long flights on points.",
       flights: "Seattle to Rome and Athens to Seattle on points, through Paris or Amsterdam, plus a 2-hour flight from Rome to Athens.",
       stops: [
-        { city: "Rome", nights: "4–5", note: "Vatican, Colosseum, catacombs, and a Monte Cassino day trip" },
-        { city: "Athens", nights: "5", note: "Acropolis, Mars Hill, and an Ancient Corinth day trip" }
+        { city: "Rome", nights: "4–5", ll: [12.5, 41.9], maps: "Rome, Italy",
+          how: "Fly in from Seattle, through Paris or Amsterdam.",
+          see: ["St. Peter's Basilica and the Scavi tour to Peter's tomb", "Colosseum, Roman Forum and Palatine Hill", "Catacombs on the Appian Way and the Ardeatine Caves memorial", "Mamertine Prison and San Clemente", "Evening walk: Pantheon, Trevi Fountain, Piazza Navona"],
+          side: [{ name: "Monte Cassino", ll: [13.81, 41.49], kind: "spur", text: "Day trip: Monte Cassino abbey and its war cemeteries, about 1.5–2 hours by train." }] },
+        { city: "Athens", nights: "5", ll: [23.73, 37.98], maps: "Athens, Greece", dashIn: true,
+          how: "A 2-hour flight from Rome. Fly home from here.",
+          see: ["The Acropolis and the Acropolis Museum", "Mars Hill, where Paul preached (Acts 17)", "Ancient Agora and the Temple of Hephaestus", "Athens War Museum", "Sunset at Cape Sounion's Temple of Poseidon"],
+          side: [{ name: "Ancient Corinth", ll: [22.88, 37.91], kind: "spur", tp: "l", text: "Day trip: Ancient Corinth and the Corinth Canal, about 1–1.5 hours away." }] }
       ],
+      labels: [{ t: "GREECE", ll: [22.0, 40.4] }, { t: "Tyrrhenian Sea", ll: [13.1, 39.9], sea: true }, { t: "Adriatic Sea", ll: [17.0, 42.2], sea: true }, { t: "Ionian Sea", ll: [18.9, 38.2], sea: true }],
       highlights: [
         { label: "Church history", items: ["St. Peter's, plus the Scavi tour to Peter's tomb", "Mamertine Prison, where Peter and Paul were held", "Catacombs on the Appian Way", "San Clemente: three churches stacked on each other", "Mars Hill, where Paul preached (Acts 17)", "Ancient Corinth and the bema (Acts 18)"] },
         { label: "World War II", items: ["Monte Cassino abbey and war cemeteries", "Ardeatine Caves memorial", "Museum of the Liberation (former Gestapo prison)", "Acropolis plaque from the 1941 Nazi flag protest", "Athens War Museum"] },
@@ -448,12 +542,25 @@ footer { padding-block: 0 48px; }
       cost: "~$4,000–5,200", costNote: "Rough. About $3,200–4,300 once our second card bonus posts. Includes a car.",
       flights: "Into Ljubljana or Zagreb, home from Dubrovnik or Split. Some routes stop running after October, so dates matter.",
       stops: [
-        { city: "Ljubljana", nights: "2", note: "Castle above the old town" },
-        { city: "Lake Bled", nights: "1–2", note: "Bled Castle and the island church; Predjama and Postojna Cave on the way" },
-        { city: "Plitvice Lakes", nights: "1", note: "Waterfalls and boardwalks" },
-        { city: "Split", nights: "2–3", note: "Diocletian's Palace and Klis Fortress" },
-        { city: "Dubrovnik", nights: "3", note: "City walls, Fort Lovrijenac, a day trip to Ston, fly home" }
+        { city: "Ljubljana", nights: "2", ll: [14.51, 46.05], nudge: [12, 2], tagPos: "b", maps: "Ljubljana, Slovenia",
+          how: "Fly in here, or to Zagreb about 2 hours away.",
+          see: ["Ljubljana Castle above the old town", "Riverside old town, the Triple Bridge and the Dragon Bridge"] },
+        { city: "Lake Bled", nights: "1–2", ll: [14.1, 46.37], nudge: [-7, -10], maps: "Lake Bled, Slovenia",
+          how: "About 45 minutes from Ljubljana.",
+          see: ["Bled Castle on its cliff", "The island church, reached by rowboat", "A walk or bike ride around the lake"],
+          side: [{ name: "Predjama Castle", ll: [14.13, 45.82], kind: "after", text: "On the way south: Predjama Castle, built into a cliff cave, and Postojna Cave next door." }] },
+        { city: "Plitvice Lakes", nights: "1", ll: [15.62, 44.88], maps: "Plitvice Lakes National Park, Croatia",
+          how: "A half-day drive from Bled, with the Predjama stop on the way.",
+          see: ["Waterfalls and turquoise lakes", "Wooden boardwalks over the water", "Gold fall colors in October"] },
+        { city: "Split", nights: "2–3", ll: [16.44, 43.51], maps: "Split, Croatia",
+          how: "About 2.5–3 hours from Plitvice.",
+          see: ["Diocletian's Palace, lived in for 1,700 years", "The cathedral built in the emperor's mausoleum", "Klis Fortress above the mountain pass", "Swimming in the Adriatic"] },
+        { city: "Dubrovnik", nights: "3", ll: [18.09, 42.65], maps: "Dubrovnik, Croatia",
+          how: "About 3 hours down the coast from Split. Fly home from here.",
+          see: ["A walk around the 2 km of city walls", "Fort Lovrijenac on its sea cliff", "The 1991 siege museum in the hilltop fort"],
+          side: [{ name: "Walls of Ston", ll: [17.7, 42.84], kind: "spur", tp: "l", text: "Day trip: the Walls of Ston, about 5.5 km long, an hour up the coast." }] }
       ],
+      labels: [{ t: "SLOVENIA", ll: [15.85, 46.4] }, { t: "CROATIA", ll: [16.6, 45.5] }, { t: "Adriatic Sea", ll: [14.8, 43.3], sea: true }],
       highlights: [
         { label: "Castles and engineering", items: ["Predjama Castle, built into a cliff cave with escape tunnels", "Bled Castle on its cliff", "Dubrovnik's 2 km of walls and Fort Lovrijenac", "Walls of Ston, about 5.5 km long", "Klis Fortress above the mountain pass", "Diocletian's Palace, lived in for 1,700 years"] },
         { label: "Church history", items: ["The island church on Lake Bled", "Split's cathedral, built in the tomb of a persecutor of Christians"] },
@@ -475,14 +582,32 @@ footer { padding-block: 0 48px; }
       cost: "~$4,400–5,200", costNote: "About $3,500–4,300 once our second card bonus posts. Includes a rental car.",
       flights: "Into Frankfurt, home from Munich. Booked with points through Paris or Amsterdam.",
       stops: [
-        { city: "Rhine & Moselle", nights: "2", note: "Marksburg, Rheinfels, Burg Eltz, and the bridge at Remagen" },
-        { city: "Luxembourg & Bastogne", nights: "2", note: "Rock tunnels, Vianden Castle, Patton's grave, Bulge foxholes" },
-        { city: "Heidelberg", nights: "1", note: "The half-ruined castle above the old town" },
-        { city: "Nuremberg", nights: "2", note: "Imperial Castle, rally grounds, Courtroom 600" },
-        { city: "Bavarian Alps", nights: "2", note: "Neuschwanstein and Hohenschwangau" },
-        { city: "Berchtesgaden", nights: "1–2", note: "Eagle's Nest by bus and a rock elevator, plus Salzburg's fortress 30 minutes away" },
-        { city: "Munich", nights: "2", note: "Dachau memorial, old town, fly home" }
+        { city: "Rhine & Moselle", short: "Rhine", nights: "2", ll: [7.59, 50.36], maps: "Marksburg Castle, Braubach, Germany",
+          how: "Fly into Frankfurt and pick up the car. About 1.5 hours' drive.",
+          see: ["Marksburg, the Rhine castle that was never destroyed", "Rheinfels and its siege tunnels", "Burg Eltz, in the same family for 850+ years", "The bridge at Remagen, first crossing of the Rhine"],
+          side: [{ name: "Frankfurt", ll: [8.57, 50.04], kind: "before", tp: "r", text: null }] },
+        { city: "Luxembourg & Bastogne", short: "Luxembourg", nights: "2", ll: [6.13, 49.61], nudge: [6, 8], tagPos: "b", maps: "Luxembourg City",
+          how: "About 2 hours from the Rhine.",
+          see: ["Bock Casemates, tunnels cut into the rock", "Vianden Castle", "Luxembourg American Cemetery and Patton's grave"],
+          side: [{ name: "Bastogne", ll: [5.72, 50.0], kind: "spur", tp: "a", text: "Day trip: Bastogne War Museum and the Easy Company foxholes, about an hour away." }] },
+        { city: "Heidelberg", nights: "1", ll: [8.69, 49.41], maps: "Heidelberg Castle, Germany",
+          how: "About 2.5–3 hours from Luxembourg.",
+          see: ["The half-ruined castle above the old town", "The Old Bridge and the riverside old town"] },
+        { city: "Nuremberg", nights: "2", ll: [11.08, 49.45], maps: "Nuremberg, Germany",
+          how: "About 2.5 hours from Heidelberg.",
+          see: ["Imperial Castle above the old town", "Nazi Party Rally Grounds", "Courtroom 600, home of the Nuremberg Trials"] },
+        { city: "Bavarian Alps", short: "Füssen", nights: "2", ll: [10.7, 47.57], tagPos: "b", maps: "Neuschwanstein Castle, Germany",
+          how: "About 3 hours south of Nuremberg.",
+          see: ["Neuschwanstein, with its hidden 1800s technology", "Hohenschwangau, the royal family's castle", "Alpine lakes and mountain views"] },
+        { city: "Berchtesgaden", nights: "1–2", ll: [13.0, 47.63], tagPos: "b", maps: "Berchtesgaden, Germany",
+          how: "About 3 hours east along the Alps.",
+          see: ["Eagle's Nest, by bus and a rock elevator", "Obersalzberg bunkers and museum", "Hohensalzburg Fortress in Salzburg, 30 minutes away"] },
+        { city: "Munich", nights: "2", ll: [11.58, 48.14], maps: "Munich, Germany",
+          how: "About 2 hours from Berchtesgaden. Fly home from here.",
+          see: ["Dachau memorial site", "Frauenkirche and the old town", "NS-Documentation Center"] }
       ],
+      rivers: true,
+      labels: [{ t: "GERMANY", ll: [10.1, 50.55] }, { t: "FRANCE", ll: [6.2, 48.55] }, { t: "Rhine", ll: [8.05, 49.0], sea: true }, { t: "Danube", ll: [12.45, 48.62], sea: true }],
       highlights: [
         { label: "Castles", items: ["Marksburg, never destroyed", "Rheinfels siege tunnels you can crawl through", "Burg Eltz, same family for 850+ years", "Bock Casemates, miles of tunnels under Luxembourg", "Neuschwanstein, with hidden 1800s tech", "Hohensalzburg Fortress in Salzburg"] },
         { label: "World War II", items: ["Bridge at Remagen, first Rhine crossing", "Luxembourg American Cemetery", "Bastogne War Museum and Easy Company foxholes", "Nuremberg rally grounds and trial courtroom", "Eagle's Nest and Obersalzberg bunkers", "Dachau memorial site"] },
@@ -504,12 +629,25 @@ footer { padding-block: 0 48px; }
       cost: "~$4,800–6,000", costNote: "Rough. About $3,800–5,000 once our second card bonus posts. London and Paris hotels are pricey.",
       flights: "Into London on Virgin Atlantic points, home from Paris on Flying Blue (skips the UK departure tax). The UK needs an ETA, £16 each.",
       stops: [
-        { city: "London", nights: "3", note: "Churchill War Rooms, Imperial War Museum, Westminster Abbey" },
-        { city: "Liverpool", nights: "1–2", note: "Optional: family history, the Battle of the Atlantic bunker" },
-        { city: "Portsmouth", nights: "1", note: "D-Day Story museum, then the overnight ferry" },
-        { city: "Normandy (Bayeux)", nights: "3–4", note: "The beaches, the American Cemetery, Mont-Saint-Michel" },
-        { city: "Paris", nights: "2", note: "Notre-Dame, Sainte-Chapelle, Army Museum, fly home" }
+        { city: "London", nights: "3", ll: [-0.13, 51.51], maps: "London, UK",
+          how: "Fly in from Seattle.",
+          see: ["Churchill War Rooms", "Imperial War Museum", "Westminster Abbey and St Paul's Cathedral", "Tower of London", "Day trip option: Bletchley Park, where the Enigma codes were broken"] },
+        { city: "Liverpool", nights: "1–2", optional: true, ll: [-2.98, 53.41], maps: "Liverpool, UK",
+          how: "About 2.5 hours by train from London.",
+          see: ["Family history", "Western Approaches, the Battle of the Atlantic bunker", "Liverpool Cathedral"] },
+        { city: "Portsmouth", nights: "1", ll: [-1.09, 50.8], tagPos: "b", maps: "The D-Day Story, Portsmouth",
+          how: "By train through London, about 1.5–2 hours from there.",
+          see: ["The D-Day Story museum", "The overnight ferry to Normandy"] },
+        { city: "Normandy (Bayeux)", short: "Bayeux", nights: "3–4", ll: [-0.7, 49.28], maps: "Bayeux, France",
+          how: "Overnight ferry from Portsmouth, then a short drive.",
+          see: ["Omaha and Utah beaches, Pointe du Hoc", "Normandy American Cemetery", "Sainte-Mère-Église and Pegasus Bridge", "The Bayeux Tapestry and cathedral"],
+          side: [{ name: "Ferry landing", ll: [-0.25, 49.28], kind: "before", dashIn: true, notag: true, text: null },
+                 { name: "Mont-Saint-Michel", ll: [-1.51, 48.64], kind: "spur", text: "Day trip: Mont-Saint-Michel, the abbey on a tidal island, about 1.5 hours away." }] },
+        { city: "Paris", nights: "2", ll: [2.35, 48.86], maps: "Paris, France",
+          how: "About 2.5 hours by train from Bayeux. Fly home from here.",
+          see: ["Notre-Dame and Sainte-Chapelle", "Army Museum at Les Invalides", "Liberation of Paris museum"] }
       ],
+      labels: [{ t: "ENGLAND", ll: [0.75, 52.75] }, { t: "WALES", ll: [-3.75, 52.2] }, { t: "FRANCE", ll: [1.7, 48.0] }, { t: "English Channel", ll: [-2.9, 49.6], sea: true }],
       highlights: [
         { label: "World War II", items: ["Churchill War Rooms", "Imperial War Museum and Bletchley Park", "Western Approaches bunker in Liverpool", "Omaha and Utah beaches, Pointe du Hoc", "Normandy American Cemetery", "Sainte-Mère-Église and Pegasus Bridge"] },
         { label: "Church history", items: ["Westminster Abbey", "St Paul's Cathedral, which survived the Blitz", "Liverpool Cathedral", "Notre-Dame and Sainte-Chapelle"] },
@@ -537,6 +675,8 @@ footer { padding-block: 0 48px; }
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  function nightsLabel(n) { return n + (n === "1" ? " night" : " nights"); }
+  function shortName(s) { return s.short || s.city; }
 
   // ---- ratings (saved on this device only) ----
   var RKEY = "europeTripRatings.v1";
@@ -553,10 +693,128 @@ footer { padding-block: 0 48px; }
     return out + "</span>";
   }
 
-  function tripHTML(t, idx) {
-    var stops = t.stops.map(function (s) {
-      return "<tr><td>" + esc(s.city) + '</td><td class="n">' + esc(s.nights) + "</td><td>" + esc(s.note) + "</td></tr>";
+  // ---- maps ----
+  // Route nodes in travel order. A node's dash flag marks the leg arriving at it as a flight or ferry.
+  function routeNodes(t) {
+    var nodes = [];
+    t.stops.forEach(function (s, i) {
+      (s.side || []).forEach(function (x) { if (x.kind === "before") nodes.push({ ll: x.ll, dash: !!x.dashIn, stop: i, side: x }); });
+      nodes.push({ ll: s.ll, dash: !!s.dashIn, stop: i, side: null });
+      (s.side || []).forEach(function (x) { if (x.kind === "after") nodes.push({ ll: x.ll, dash: !!x.dashIn, stop: i, side: x }); });
+    });
+    return nodes;
+  }
+  function spurs(t) {
+    var out = [];
+    t.stops.forEach(function (s, i) {
+      (s.side || []).forEach(function (x) { if (x.kind === "spur") out.push({ from: s.ll, ll: x.ll, stop: i, side: x }); });
+    });
+    return out;
+  }
+  function pt(ll) { return ll[0] + "," + (-ll[1]); }
+  function routePaths(nodes) {
+    var solid = "", dash = "", all = "M" + nodes.map(function (n) { return pt(n.ll); }).join("L");
+    for (var i = 1; i < nodes.length; i++) {
+      var seg = "M" + pt(nodes[i - 1].ll) + "L" + pt(nodes[i].ll);
+      if (nodes[i].dash) dash += seg; else solid += seg;
+    }
+    return { solid: solid, dash: dash, all: all };
+  }
+  function frame(W, E, S, N, c) { return { c: c, x0: W * c, y0: -N, w: (E - W) * c, h: N - S }; }
+  function pos(f, ll) {
+    return "left:" + (((ll[0] * f.c - f.x0) / f.w) * 100).toFixed(2) + "%;top:" + (((-ll[1] - f.y0) / f.h) * 100).toFixed(2) + "%";
+  }
+  function frac(f, ll) { return [(ll[0] * f.c - f.x0) / f.w, (-ll[1] - f.y0) / f.h]; }
+  function mapSVG(f, label, inner, rivers) {
+    return '<svg viewBox="' + f.x0.toFixed(3) + " " + f.y0.toFixed(3) + " " + f.w.toFixed(3) + " " + f.h.toFixed(3) + '" role="img" aria-label="' + esc(label) + '">' +
+      '<g transform="scale(' + f.c.toFixed(4) + ',1)"><use href="#map-land" class="map-land"></use>' +
+      (rivers ? '<use href="#map-rivers" class="map-rivers"></use>' : "") + inner + "</g></svg>";
+  }
+  function labelsHTML(f, labels) {
+    return (labels || []).map(function (l) {
+      return '<span class="map-label' + (l.sea ? " sea" : "") + '" style="' + pos(f, l.ll) + '">' + esc(l.t) + "</span>";
     }).join("");
+  }
+  function edgeClass(fr) { return fr[0] < 0.22 ? " tag-left" : fr[0] > 0.78 ? " tag-right" : ""; }
+
+  function overviewHTML() {
+    var f = frame(-7.8, 25.8, 35.75, 55.0, Math.cos(46 * Math.PI / 180));
+    var lines = "", marks = "";
+    TRIPS.forEach(function (t, i) {
+      var nodes = routeNodes(t), p = routePaths(nodes), tv = ' data-trip="' + t.id + '" style="--trip: var(' + t.color + ')"';
+      lines += '<g class="ov-route"' + tv + '><path class="route-hit" d="' + p.all + '"></path>' +
+        (p.solid ? '<path class="route" d="' + p.solid + '"></path>' : "") +
+        (p.dash ? '<path class="route dash" d="' + p.dash + '"></path>' : "") + "</g>";
+      t.stops.forEach(function (s) {
+        marks += '<span class="ov-dot" data-trip="' + t.id + '" style="--trip: var(' + t.color + ");" + pos(f, s.ll) + '"></span>';
+      });
+      marks += '<button type="button" class="badge ov-badge" data-trip="' + t.id + '" style="--trip: var(' + t.color + ");" + pos(f, nodes[0].ll) +
+        '" aria-label="Highlight ' + esc(t.name) + '">' + (i + 1) + "</button>";
+    });
+    var countries = [{ t: "FRANCE", ll: [2.4, 46.7] }, { t: "GERMANY", ll: [10.4, 51.75] }, { t: "SPAIN", ll: [-3.4, 40.2] }, { t: "ITALY", ll: [11.3, 44.05] }, { t: "GREECE", ll: [21.7, 39.9] }];
+    var cities = [["Rome", [12.5, 41.9], "l far"], ["Athens", [23.73, 37.98], "t"], ["Ljubljana", [14.51, 46.05], "r far"], ["Dubrovnik", [18.09, 42.65], "r"],
+      ["Frankfurt", [8.57, 50.04], "r far"], ["Munich", [11.58, 48.14], "r"], ["London", [-0.13, 51.51], "r far"], ["Paris", [2.35, 48.86], "r"]];
+    var cityHTML = cities.map(function (c) { return '<span class="map-city ' + c[2] + '" style="' + pos(f, c[1]) + '">' + c[0] + "</span>"; }).join("");
+    return mapSVG(f, "Map of Europe with the four trip routes drawn in different colors", lines, false) + labelsHTML(f, countries) + marks + cityHTML;
+  }
+
+  function legendHTML() {
+    return TRIPS.map(function (t, i) {
+      return '<div class="legend-item" data-trip="' + t.id + '" style="--trip: var(' + t.color + ')">' +
+        '<button type="button" class="legend-btn" aria-pressed="false"><span class="badge">' + (i + 1) + "</span>" +
+        '<span class="legend-text"><b>' + esc(t.name) + "</b><span>" + esc(t.length) + " · " + t.stops.map(function (s) { return esc(shortName(s)); }).join(" → ") + "</span></span></button>" +
+        '<button type="button" class="legend-go" data-target="trip-' + t.id + '" aria-label="Go to ' + esc(t.name) + ' details">Details</button></div>';
+    }).join("");
+  }
+
+  function tripMapHTML(t) {
+    var nodes = routeNodes(t), sp = spurs(t), all = nodes.map(function (n) { return n.ll; }).concat(sp.map(function (s) { return s.ll; }));
+    var lons = all.map(function (p) { return p[0]; }), lats = all.map(function (p) { return p[1]; });
+    var W = Math.min.apply(null, lons), E = Math.max.apply(null, lons), S = Math.min.apply(null, lats), N = Math.max.apply(null, lats);
+    var c = Math.cos(((S + N) / 2) * Math.PI / 180), w = (E - W) * c, h = N - S;
+    var pad = Math.max(0.6, 0.17 * Math.max(w, h));
+    w += 2 * pad; h += 2 * pad;
+    if (w / h < 1.05) w = h * 1.05; else if (w / h > 1.5) h = w / 1.5;
+    var cx = ((W + E) / 2) * c, cy = -(S + N) / 2, top = cy - h / 2, bottom = cy + h / 2;
+    // keep room for the name tag above (or below) the outermost pins
+    var above = t.stops.filter(function (s) { return s.tagPos !== "b"; }).map(function (s) { return -s.ll[1]; });
+    var below = t.stops.filter(function (s) { return s.tagPos === "b"; }).map(function (s) { return -s.ll[1]; });
+    for (var k = 0; k < 4; k++) {
+      var H = bottom - top;
+      if (above.length) top = Math.min(top, Math.min.apply(null, above) - 0.22 * H);
+      if (below.length) bottom = Math.max(bottom, Math.max.apply(null, below) + 0.22 * H);
+    }
+    h = bottom - top;
+    if (w / h < 1.05) w = h * 1.05;
+    var f = { c: c, x0: cx - w / 2, y0: top, w: w, h: h };
+    var p = routePaths(nodes);
+    var inner = (p.solid ? '<path class="route" d="' + p.solid + '"></path>' : "") + (p.dash ? '<path class="route dash" d="' + p.dash + '"></path>' : "") +
+      sp.map(function (s) { return '<path class="route spur" d="M' + pt(s.from) + "L" + pt(s.ll) + '"></path>'; }).join("");
+    var dots = nodes.filter(function (n) { return n.side; }).concat(sp).map(function (n) {
+      return '<span class="side-dot' + (n.stop === 0 ? " on" : "") + (n.side.tp ? " tp-" + n.side.tp : "") + '" data-stop="' + n.stop + '" style="' + pos(f, n.ll) + '">' + (n.side.notag ? "" : '<span class="side-tag">' + esc(n.side.name) + "</span>") + "</span>";
+    }).join("");
+    var pins = t.stops.map(function (s, i) {
+      return '<button type="button" class="pin' + (i === 0 ? " sel" : "") + (s.tagPos === "b" ? " tag-below" : "") + edgeClass(frac(f, s.ll)) + '" data-stop="' + i + '" style="' + pos(f, s.ll) + (s.nudge ? ";margin:" + s.nudge[1] + "px 0 0 " + s.nudge[0] + "px" : "") + '" aria-pressed="' + (i === 0) +
+        '" aria-label="Stop ' + (i + 1) + ": " + esc(s.city) + '"><span class="pin-num">' + (i + 1) + '</span><span class="pin-tag">' + esc(shortName(s)) + "</span></button>";
+    }).join("");
+    return '<div class="mapbox tripmap">' + mapSVG(f, "Route map for " + t.name, inner, t.rivers) + labelsHTML(f, t.labels) + dots + pins + "</div>";
+  }
+
+  function stopListHTML(t) {
+    return '<ol class="stoplist">' + t.stops.map(function (s, i) {
+      var open = i === 0, id = "stop-" + t.id + "-" + i;
+      var side = (s.side || []).filter(function (x) { return x.text; }).map(function (x) { return '<p class="stop-side">' + esc(x.text) + "</p>"; }).join("");
+      return '<li class="stop' + (open ? " open" : "") + '" data-stop="' + i + '">' +
+        '<button type="button" class="stop-head" aria-expanded="' + open + '" aria-controls="' + id + '"><span class="badge">' + (i + 1) + "</span>" +
+        '<span class="stop-title"><b>' + esc(s.city) + "</b>" + (s.optional ? '<span class="opt-tag">Optional</span>' : "") + "</span>" +
+        '<span class="stop-nights">' + esc(nightsLabel(s.nights)) + "</span>" + CHEV + "</button>" +
+        '<div class="stop-body" id="' + id + '"' + (open ? "" : " hidden") + '><p class="stop-how">' + esc(s.how) + "</p><ul>" +
+        s.see.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + side +
+        '<a class="maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(s.maps) + '" target="_blank" rel="noopener">' + PINICON + "Open in Google Maps</a></div></li>";
+    }).join("") + "</ol>";
+  }
+
+  function tripHTML(t, idx) {
     var hls = t.highlights.map(function (g) {
       return '<div class="hl-group"><h4>' + esc(g.label) + "</h4><ul>" + g.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul></div>";
     }).join("");
@@ -573,7 +831,7 @@ footer { padding-block: 0 48px; }
       '<div class="trip-head">' +
         '<div class="opt"><span class="badge">' + (idx + 1) + "</span><b>Option " + (idx + 1) + "</b><span>" + esc(t.kicker) + "</span></div>" +
         "<h3>" + esc(t.name) + "</h3>" +
-        '<p class="route">' + esc(t.route) + "</p>" +
+        '<p class="route-line">' + esc(t.route) + "</p>" +
         '<p class="pitch">' + esc(t.pitch) + "</p>" +
       "</div>" +
       '<dl class="facts">' +
@@ -582,7 +840,8 @@ footer { padding-block: 0 48px; }
         '<div><dt class="label">Cash for two (est.)</dt><dd>' + esc(t.cost) + "<small>" + esc(t.costNote) + "</small></dd></div>" +
       "</dl>" +
       '<div class="trip-body">' +
-        '<section><div class="block-title">Itinerary</div><div class="itin-wrap"><table class="itin"><thead><tr><th scope="col">Stop</th><th scope="col">Nights</th><th scope="col">Highlights</th></tr></thead><tbody>' + stops + "</tbody></table></div></section>" +
+        '<section><div class="block-title">Route and stops</div><div class="explore">' + tripMapHTML(t) + stopListHTML(t) + "</div>" +
+        '<p class="map-note">Tap a numbered stop on the map or in the list. Dashed line: flight or ferry. Small dots: day trips and stops on the way.</p></section>' +
         '<section><div class="block-title">What we\'d see</div><div class="hl-groups">' + hls + "</div></section>" +
       "</div>" +
       '<div class="trip-foot">' +
@@ -601,11 +860,9 @@ footer { padding-block: 0 48px; }
   function level(n) { return '<span class="lvl-' + n + '">' + LEVELS[n] + "</span>"; }
 
   // ---- render ----
+  document.getElementById("overview-map").innerHTML = overviewHTML();
+  document.getElementById("legend").innerHTML = legendHTML();
   document.getElementById("trips").innerHTML = TRIPS.map(tripHTML).join("");
-
-  document.getElementById("jump").innerHTML = TRIPS.map(function (t, i) {
-    return '<button type="button" data-target="trip-' + t.id + '" style="--trip: var(' + t.color + ')"><span class="badge">' + (i + 1) + "</span>" + esc(t.name) + "</button>";
-  }).join("");
 
   document.querySelector("#compare tbody").innerHTML = TRIPS.map(function (t, i) {
     var c = t.compare;
@@ -620,15 +877,56 @@ footer { padding-block: 0 48px; }
   }).join("");
 
   // ---- interactions ----
-  document.getElementById("jump").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-target]");
-    if (!b) return;
-    var el = document.getElementById(b.getAttribute("data-target"));
-    if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // overview map: highlight one route
+  var activeTrip = null;
+  function setActive(id) {
+    activeTrip = activeTrip === id ? null : id;
+    document.querySelectorAll("#overview-map [data-trip], #legend .legend-item").forEach(function (el) {
+      var on = el.getAttribute("data-trip") === activeTrip;
+      el.classList.toggle("active", on);
+      el.classList.toggle("dim", activeTrip !== null && !on);
+    });
+    document.querySelectorAll("#legend .legend-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.parentNode.getAttribute("data-trip") === activeTrip));
+    });
+  }
+  document.getElementById("overview-map").addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest("[data-trip]") : null;
+    if (el) setActive(el.getAttribute("data-trip"));
+  });
+  document.getElementById("legend").addEventListener("click", function (e) {
+    var go = e.target.closest(".legend-go");
+    if (go) {
+      var card = document.getElementById(go.getAttribute("data-target"));
+      if (card) card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    var btn = e.target.closest(".legend-btn");
+    if (btn) setActive(btn.parentNode.getAttribute("data-trip"));
   });
 
+  // trip cards: stop explorer and ratings
+  function selectStop(card, i, fromMap) {
+    card.querySelectorAll(".stop").forEach(function (li) {
+      var on = +li.getAttribute("data-stop") === i;
+      li.classList.toggle("open", on);
+      li.querySelector(".stop-head").setAttribute("aria-expanded", String(on));
+      li.querySelector(".stop-body").hidden = !on;
+      if (on && fromMap) li.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+    });
+    card.querySelectorAll(".pin").forEach(function (p) {
+      var on = +p.getAttribute("data-stop") === i;
+      p.classList.toggle("sel", on);
+      p.setAttribute("aria-pressed", String(on));
+    });
+    card.querySelectorAll(".side-dot").forEach(function (d) { d.classList.toggle("on", +d.getAttribute("data-stop") === i); });
+  }
   document.getElementById("trips").addEventListener("click", function (e) {
-    var b = e.target.closest(".star");
+    var pin = e.target.closest(".pin"), head = e.target.closest(".stop-head"), b = e.target.closest(".star");
+    if (pin) { selectStop(pin.closest(".trip"), +pin.getAttribute("data-stop"), true); return; }
+    if (head) { selectStop(head.closest(".trip"), +head.parentNode.getAttribute("data-stop"), false); return; }
     if (!b) return;
     var trip = b.getAttribute("data-trip"), who = b.getAttribute("data-who"), val = +b.getAttribute("data-val");
     ratings[trip] = ratings[trip] || {};
